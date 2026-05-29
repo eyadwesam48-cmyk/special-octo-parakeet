@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>لوحة تحكم المالك - منعم الفرنساوي</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.min.js"></script>
+    <style>
+        * { font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
+        html { scroll-behavior: smooth; }
+        body { background: #0a0a0a; color: #ffffff; min-height: 100vh; overflow-x: hidden; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; touch-action: manipulation; }
+        .brand-yellow { color: #FFD700; }
+        .bg-brand-yellow { background-color: #FFD700; }
+        .bg-brand-yellowhover { background-color: #e6c200; }
+        .bg-brand-black { background-color: #0a0a0a; }
+        .bg-brand-gray { background-color: #1a1a1a; }
+        .border-brand-lightgray { border-color: #333333; }
+        .text-brand-yellow { color: #FFD700; }
+        .glass { background: rgba(26, 26, 26, 0.8); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .stat-card { background: linear-gradient(135deg, rgba(255, 215, 0, 0.1) 0%, rgba(26, 26, 26, 0.8) 100%); border: 1px solid rgba(255, 215, 0, 0.2); border-radius: 16px; padding: 20px; transition: all 0.3s ease; }
+        .stat-card:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(255, 215, 0, 0.1); }
+        .client-row { background: #1a1a1a; border: 1px solid #333; border-radius: 12px; padding: 16px; margin-bottom: 12px; transition: all 0.3s ease; }
+        .client-row:hover { border-color: #FFD700; background: rgba(255, 215, 0, 0.05); }
+        .client-row.new-booking { animation: highlightNew 3s ease; border-color: #FFD700; background: rgba(255, 215, 0, 0.1); }
+        @keyframes highlightNew { 0% { background: rgba(255, 215, 0, 0.3); } 100% { background: rgba(255, 215, 0, 0.05); } }
+        .search-input { background: #1a1a1a; border: 1px solid #333; color: white; padding: 12px 16px; border-radius: 12px; width: 100%; outline: none; transition: all 0.3s; -webkit-appearance: none; appearance: none; font-size: 16px; }
+        .search-input:focus { border-color: #FFD700; box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.1); }
+        .btn-action { padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; transition: all 0.2s; cursor: pointer; border: none; -webkit-appearance: none; appearance: none; min-height: 36px; }
+        .btn-action:active { transform: scale(0.95); }
+        .btn-edit { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+        .btn-edit:hover { background: rgba(59, 130, 246, 0.3); }
+        .btn-delete { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+        .btn-delete:hover { background: rgba(239, 68, 68, 0.3); }
+        .btn-whatsapp { background: rgba(37, 211, 102, 0.2); color: #25d366; }
+        .btn-whatsapp:hover { background: rgba(37, 211, 102, 0.3); }
+        .login-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.95); display: flex; align-items: center; justify-content: center; z-index: 9999; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); padding: 20px; }
+        .login-box { background: #1a1a1a; border: 1px solid #333; border-radius: 20px; padding: 40px 24px; width: 100%; max-width: 400px; text-align: center; }
+        .pulse-dot { width: 10px; height: 10px; border-radius: 50%; background: #22c55e; animation: pulse 2s infinite; display: inline-block; }
+        @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.2); } }
+        .connection-badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.3); color: #22c55e; padding: 6px 14px; border-radius: 20px; font-size: 12px; }
+        .connection-badge.offline { background: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.3); color: #ef4444; }
+        .connection-badge .pulse-dot.offline { background: #ef4444; }
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.8); display: none; align-items: center; justify-content: center; z-index: 9998; backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); padding: 20px; }
+        .modal-overlay.active { display: flex; }
+        .modal-box { background: #1a1a1a; border: 1px solid #333; border-radius: 20px; padding: 24px; width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto; animation: modalIn 0.3s ease-out; }
+        @keyframes modalIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+        .edit-input { background: #0a0a0a; border: 1px solid #333; color: white; padding: 10px 14px; border-radius: 10px; width: 100%; margin-bottom: 12px; outline: none; -webkit-appearance: none; appearance: none; font-size: 16px; }
+        .edit-input:focus { border-color: #FFD700; }
+        .live-indicator { display: inline-flex; align-items: center; gap: 6px; color: #22c55e; font-size: 12px; }
+        .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; position: relative; }
+        .live-dot::after { content: ''; position: absolute; top: -2px; left: -2px; width: 12px; height: 12px; border-radius: 50%; background: rgba(34, 197, 94, 0.4); animation: ripple 2s infinite; }
+        @keyframes ripple { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(2.5); opacity: 0; } }
+        .empty-state { text-align: center; padding: 60px 20px; color: #666; }
+        .empty-state i { font-size: 48px; margin-bottom: 16px; color: #333; }
+        .sort-btn { background: transparent; border: 1px solid #333; color: #999; padding: 6px 12px; border-radius: 8px; font-size: 12px; cursor: pointer; transition: all 0.2s; -webkit-appearance: none; appearance: none; min-height: 36px; }
+        .sort-btn:hover, .sort-btn.active { border-color: #FFD700; color: #FFD700; background: rgba(255, 215, 0, 0.1); }
+        .filter-btn { background: transparent; border: 1px solid #333; color: #999; padding: 6px 12px; border-radius: 8px; font-size: 12px; cursor: pointer; transition: all 0.2s; -webkit-appearance: none; appearance: none; min-height: 36px; }
+        .filter-btn:hover, .filter-btn.active { border-color: #FFD700; color: #FFD700; background: rgba(255, 215, 0, 0.1); }
+        .btn-touch { min-height: 44px; min-width: 44px; }
+        .no-select { -webkit-user-select: none; user-select: none; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0a0a0a; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+        @media screen and (max-width: 768px) { input, select, textarea { font-size: 16px !important; } }
+        .loading-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.9); display: none; align-items: center; justify-content: center; z-index: 10000; backdrop-filter: blur(5px); }
+        .loading-overlay.active { display: flex; }
+        .spinner { width: 48px; height: 48px; border: 3px solid rgba(255, 215, 0, 0.3); border-top-color: #FFD700; border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .toast-notification { position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-150px); background: #1a1a1a; border: 1px solid #FFD700; color: #FFD700; padding: 14px 24px; border-radius: 12px; z-index: 10001; transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5); max-width: 90vw; text-align: center; font-weight: 600; }
+        .toast-notification.show { transform: translateX(-50%) translateY(0); }
+        .toast-notification.error { border-color: #ef4444; color: #ef4444; }
+        .toast-notification.success { border-color: #22c55e; color: #22c55e; }
+    </style>
+</head>
+<body class="antialiased">
+    <div id="toastNotification" class="toast-notification"><span id="toastText"></span></div>
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="text-center px-4">
+            <div class="spinner mx-auto mb-4"></div>
+            <p class="text-brand-yellow font-bold text-lg">جاري التحميل...</p>
+        </div>
+    </div>
+    <div id="loginOverlay" class="login-overlay">
+        <div class="login-box">
+            <div class="w-16 h-16 rounded-xl bg-brand-yellow flex items-center justify-center mx-auto mb-4">
+                <svg viewBox="0 0 24 24" class="w-8 h-8 text-black" fill="currentColor">
+                    <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/>
+                </svg>
+            </div>
+            <h2 class="text-xl font-bold mb-2">لوحة تحكم المالك</h2>
+            <p class="text-gray-400 text-sm mb-6">منعم الفرنساوي - مركز صيانة رينو</p>
+            <div id="supabaseLoginForm">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-300 mb-2">البريد الإلكتروني</label>
+                    <input type="email" id="loginEmail" placeholder="owner@example.com" class="w-full bg-brand-black border border-brand-lightgray rounded-xl px-4 py-3 text-white placeholder-gray-600 outline-none text-lg text-center" dir="ltr">
+                </div>
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-300 mb-2">كلمة المرور</label>
+                    <div class="relative">
+                        <input type="password" id="loginPassword" placeholder="أدخل كلمة المرور" class="w-full bg-brand-black border border-brand-lightgray rounded-xl px-4 py-3 pl-12 text-white placeholder-gray-600 outline-none text-lg text-center" onkeypress="if(event.key==='Enter'){event.preventDefault(); loginWithSupabase();}">
+                        <button type="button" onclick="togglePasswordVisibility()" class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-brand-yellow transition-colors focus:outline-none btn-touch" title="إظهار/إخفاء كلمة المرور">
+                            <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                            </svg>
+                            <svg id="eyeOffIcon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7a10.059 10.059 0 013.999-5.123m3.398-2.066A9.952 9.952 0 0112 5c4.478 0 8.268 2.943 9.542 7a10.056 10.056 0 01-1.883 3.155M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 3l18 18" />
+                            </svg>
+                        </button>
+                    </div>
+                    <p id="loginError" class="text-red-500 text-sm mt-2 hidden text-center"></p>
+                </div>
+                <button type="button" onclick="loginWithSupabase()" class="btn-touch w-full bg-brand-yellow hover:bg-brand-yellowhover text-brand-black font-bold py-3 rounded-xl text-lg transition-all">دخول</button>
+            </div>
+            <div class="mt-4 text-xs text-gray-500"><p>يتم تسجيل الدخول عبر Supabase Auth</p></div>
+        </div>
+    </div>
+    <div id="mainDashboard" class="hidden">
+        <header class="w-full py-6 px-4 border-b border-brand-lightgray">
+            <div class="max-w-5xl mx-auto flex items-center justify-between flex-wrap gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-brand-yellow flex items-center justify-center shrink-0">
+                        <svg viewBox="0 0 24 24" class="w-7 h-7 text-black" fill="currentColor">
+                            <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-white">لوحة تحكم المالك</h1>
+                        <p class="text-xs text-brand-yellow">منعم الفرنساوي - مركز صيانة رينو</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3 flex-wrap">
+                    <div id="connectionStatus" class="connection-badge">
+                        <span class="pulse-dot"></span>
+                        <span id="connectionText">جاري الاتصال</span>
+                    </div>
+
+                    <button type="button" onclick="exportData()" class="btn-touch bg-brand-yellow hover:bg-brand-yellowhover text-brand-black text-sm font-bold py-2 px-4 rounded-lg transition-colors flex items-center gap-2"><span>💾</span> حفظ البيانات</button>
+                    <button type="button" onclick="importData()" class="btn-touch bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold py-2 px-4 rounded-lg transition-colors flex items-center gap-2"><span>📁</span> استيراد</button>
+                    <input type="file" id="importFile" accept=".json" class="hidden" onchange="handleImport(event)">
+                    <button type="button" onclick="logout()" class="btn-touch bg-red-600 hover:bg-red-700 text-white text-sm font-bold py-2 px-4 rounded-lg transition-colors">خروج</button>
+                    <button type="button" onclick="deleteAllData()" class="btn-touch bg-red-900 hover:bg-red-950 text-white text-sm font-bold py-2 px-4 rounded-lg transition-colors flex items-center gap-2 border border-red-700"><i class="fas fa-trash-alt"></i> حذف الكل</button>
+                    <button type="button" onclick="openCustomerApp()" class="btn-touch bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold py-2 px-4 rounded-lg transition-colors flex items-center gap-2"><i class="fas fa-external-link-alt"></i> فتح تطبيق العملاء</button>
+                </div>
+            </div>
+        </header>
+        <main class="max-w-5xl mx-auto px-4 py-8">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                <div class="stat-card">
+                    <div class="flex items-center justify-between mb-2"><span class="text-gray-400 text-sm">إجمالي الحجوزات</span><i class="fas fa-calendar-check text-brand-yellow"></i></div>
+                    <p class="text-2xl md:text-3xl font-bold text-white" id="totalBookings">0</p>
+                </div>
+                <div class="stat-card">
+                    <div class="flex items-center justify-between mb-2"><span class="text-gray-400 text-sm">حجوزات اليوم</span><i class="fas fa-clock text-brand-yellow"></i></div>
+                    <p class="text-2xl md:text-3xl font-bold text-white" id="todayBookings">0</p>
+                </div>
+                <div class="stat-card">
+                    <div class="flex items-center justify-between mb-2"><span class="text-gray-400 text-sm">الحجوزات الجديدة</span><i class="fas fa-bell text-brand-yellow"></i></div>
+                    <p class="text-2xl md:text-3xl font-bold text-white" id="newBookings">0</p>
+                </div>
+                <div class="stat-card">
+                    <div class="flex items-center justify-between mb-2"><span class="text-gray-400 text-sm">آخر تحديث</span><i class="fas fa-sync text-brand-yellow"></i></div>
+                    <p class="text-lg font-bold text-white" id="lastUpdate">--:--</p>
+                </div>
+            </div>
+            <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+                <div class="live-indicator">
+                    <div class="live-dot"></div>
+                    <span>مباشر - يتم تحديث البيانات فوراً عند وصول حجز جديد</span>
+                </div>
+                <div class="text-xs text-gray-500"><i class="fas fa-info-circle ml-1"></i>البيانات تُحفظ في Supabase Cloud</div>
+            </div>
+            <div class="glass rounded-2xl p-4 mb-6">
+                <div class="flex flex-col md:flex-row gap-4 mb-4">
+                    <div class="flex-1">
+                        <input type="text" id="searchInput" placeholder="بحث بالاسم، الهاتف، الموديل..." class="search-input" oninput="filterClients()">
+                    </div>
+                    <div class="flex gap-2 flex-wrap">
+                        <button onclick="sortClients('newest')" class="sort-btn active" id="sortNewest">الأحدث</button>
+                        <button onclick="sortClients('oldest')" class="sort-btn" id="sortOldest">الأقدم</button>
+                        <button onclick="sortClients('name')" class="sort-btn" id="sortName">الاسم</button>
+                    </div>
+                </div>
+                <div class="flex gap-2 flex-wrap">
+                    <button onclick="filterByStatus('all')" class="filter-btn active" id="filterAll">الكل</button>
+                    <button onclick="filterByStatus('new')" class="filter-btn" id="filterNew">جديد</button>
+                    <button onclick="filterByStatus('contacted')" class="filter-btn" id="filterContacted">تم التواصل</button>
+                    <button onclick="filterByStatus('completed')" class="filter-btn" id="filterCompleted">مكتمل</button>
+                </div>
+            </div>
+            <div id="clientsList" class="space-y-3">
+                <div class="empty-state">
+                    <i class="fas fa-inbox"></i>
+                    <p class="text-lg mb-2">لا توجد حجوزات حالياً</p>
+                    <p class="text-sm">سيتم عرض الحجوزات هنا فوراً عند تلقيها</p>
+                </div>
+            </div>
+        </main>
+        <footer class="w-full py-6 text-center text-gray-600 text-xs border-t border-brand-lightgray mt-8">
+            <p>منعم الفرنساوي © 2026 - لوحة تحكم المالك</p>
+        </footer>
+    </div>
+    <div id="deleteAllModal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 rounded-full bg-red-500/20 flex items-center justify-center mx-auto mb-4"><i class="fas fa-exclamation-triangle text-red-500 text-2xl"></i></div>
+                <h3 class="text-xl font-bold mb-2 text-red-400">تحذير!</h3>
+                <p class="text-gray-400 text-sm mb-2">سيتم حذف جميع بيانات الحجوزات من Supabase</p>
+                <p class="text-gray-500 text-xs">لا يمكن التراجع عن هذا الإجراء</p>
+            </div>
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-300 mb-2">أدخل كلمة المرور للتأكيد</label>
+                <input type="password" id="deleteAllPassword" placeholder="كلمة المرور" class="edit-input text-center" onkeypress="if(event.key==='Enter'){event.preventDefault(); confirmDeleteAll();}">
+                <p id="deleteAllError" class="text-red-500 text-sm mt-2 hidden text-center">كلمة المرور غير صحيحة</p>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="confirmDeleteAll()" class="btn-touch flex-1 bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-xl transition-all"><i class="fas fa-trash-alt ml-1"></i> نعم، احذف الكل</button>
+                <button onclick="closeDeleteAllModal()" class="btn-touch flex-1 bg-brand-gray hover:bg-brand-lightgray text-white font-bold py-3 rounded-xl transition-all border border-brand-lightgray">إلغاء</button>
+            </div>
+        </div>
+    </div>
+    <div id="editModal" class="modal-overlay">
+        <div class="modal-box">
+            <h3 class="text-xl font-bold mb-4 text-brand-yellow">تعديل بيانات العميل</h3>
+            <input type="hidden" id="editId">
+            <input type="text" id="editName" placeholder="الاسم" class="edit-input">
+            <input type="tel" id="editPhone" placeholder="رقم الهاتف" class="edit-input" dir="ltr" inputmode="numeric">
+            <input type="text" id="editMake" placeholder="نوع السيارة" class="edit-input">
+            <input type="text" id="editModel" placeholder="الموديل" class="edit-input">
+            <input type="text" id="editYear" placeholder="السنة" class="edit-input">
+            <input type="text" id="editServices" placeholder="الخدمات" class="edit-input">
+            <select id="editStatus" class="edit-input">
+                <option value="new">جديد</option>
+                <option value="contacted">تم التواصل</option>
+                <option value="completed">مكتمل</option>
+                <option value="cancelled">ملغي</option>
+            </select>
+            <div class="flex gap-3 mt-4">
+                <button onclick="saveEdit()" class="btn-touch flex-1 bg-brand-yellow hover:bg-brand-yellowhover text-brand-black font-bold py-3 rounded-xl transition-all">حفظ التعديلات</button>
+                <button onclick="closeEditModal()" class="btn-touch flex-1 bg-brand-gray hover:bg-brand-lightgray text-white font-bold py-3 rounded-xl transition-all border border-brand-lightgray">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const SUPABASE_URL = 'https://rfzqlrzosakuitmjslbp.supabase.co';
+        const SUPABASE_API_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJmenFscnpvc2FrdWl0bWpzbGJwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAwMzMxODgsImV4cCI6MjA5NTYwOTE4OH0.n8zo_Hugdk0PZv-74UIJMkT0bgFl0xB1_uA1i2CZNHg';
+
+        let supabase = null;
+        let realtimeChannel = null;
+        let allBookings = [];
+        let currentSort = 'newest';
+        let currentFilter = 'all';
+        let currentSearch = '';
+        let isLoggedIn = false;
+
+        function initSupabase() {
+            if (!SUPABASE_URL || !SUPABASE_API_KEY || SUPABASE_API_KEY === 'YOUR_API_KEY') {
+                showToast('⚠️ يرجى إعداد Supabase أولاً', true);
+                updateConnectionStatus(false);
+                return false;
+            }
+            try {
+                supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_API_KEY, {
+                    auth: {
+                        autoRefreshToken: true,
+                        persistSession: true,
+                        detectSessionInUrl: true
+                    },
+                    global: {
+                        headers: {
+                            'apikey': SUPABASE_API_KEY,
+                            'Authorization': `Bearer ${SUPABASE_API_KEY}`
+                        }
+                    }
+                });
+                return true;
+            } catch (e) {
+                console.error('Supabase init error:', e);
+                showToast('خطأ في الاتصال بـ Supabase', true);
+                updateConnectionStatus(false);
+                return false;
+            }
+        }
+        function updateConnectionStatus(connected) {
+            const badge = document.getElementById('connectionStatus');
+            const text = document.getElementById('connectionText');
+            const dot = badge ? badge.querySelector('.pulse-dot') : null;
+            if (!badge || !text) return;
+            if (connected) {
+                badge.classList.remove('offline');
+                text.textContent = 'متصل بالسيرفر';
+                if (dot) dot.classList.remove('offline');
+            } else {
+                badge.classList.add('offline');
+                text.textContent = 'غير متصل';
+                if (dot) dot.classList.add('offline');
+            }
+        }
+
+        async function checkSession() {
+            if (!supabase) return false;
+            try {
+                const { data: { session } } = await supabase.auth.getSession();
+                if (session) {
+                    isLoggedIn = true;
+                    showDashboard();
+                    return true;
+                }
+                return false;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        window.loginWithSupabase = async function() {
+            const emailInput = document.getElementById('loginEmail');
+            const passwordInput = document.getElementById('loginPassword');
+            const errorEl = document.getElementById('loginError');
+            if (!emailInput || !passwordInput) return;
+            const email = emailInput.value.trim();
+            const password = passwordInput.value.trim();
+            if (!email || !password) {
+                if (errorEl) { errorEl.textContent = 'الرجاء إدخال البريد وكلمة المرور'; errorEl.classList.remove('hidden'); }
+                return;
+            }
+            showLoading();
+            try {
+                if (!supabase) throw new Error('Supabase not configured');
+                const { data, error } = await supabase.auth.signInWithPassword({ email: email, password: password });
+                if (error) throw error;
+                isLoggedIn = true;
+                hideLoading();
+                showDashboard();
+                showToast('✓ تم تسجيل الدخول بنجاح');
+            } catch (error) {
+                hideLoading();
+                console.error('Login error:', error);
+                if (errorEl) { errorEl.textContent = 'البريد الإلكتروني أو كلمة المرور غير صحيحة'; errorEl.classList.remove('hidden'); }
+            }
+        };
+
+        window.logout = async function() {
+            if (supabase) await supabase.auth.signOut();
+            isLoggedIn = false;
+            if (realtimeChannel) { realtimeChannel.unsubscribe(); realtimeChannel = null; }
+            stopPolling();
+            location.reload();
+        };
+
+        function showDashboard() {
+            const overlay = document.getElementById('loginOverlay');
+            const dashboard = document.getElementById('mainDashboard');
+            if (overlay) overlay.classList.add('hidden');
+            if (dashboard) dashboard.classList.remove('hidden');
+            loadData();
+            setupRealtime();
+        }
+
+        window.togglePasswordVisibility = function() {
+            var passwordInput = document.getElementById('loginPassword');
+            var eyeIcon = document.getElementById('eyeIcon');
+            var eyeOffIcon = document.getElementById('eyeOffIcon');
+            if (!passwordInput || !eyeIcon || !eyeOffIcon) return;
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                eyeIcon.classList.add('hidden');
+                eyeOffIcon.classList.remove('hidden');
+            } else {
+                passwordInput.type = 'password';
+                eyeIcon.classList.remove('hidden');
+                eyeOffIcon.classList.add('hidden');
+            }
+        };
+
+                function setupRealtime() {
+            if (!supabase) return;
+
+            // Try Supabase Realtime first
+            try {
+                realtimeChannel = supabase
+                    .channel('bookings_changes')
+                    .on('postgres_changes', { event: '*', schema: 'public', table: 'bookings' },
+                        (payload) => {
+                            console.log('Realtime update:', payload);
+                            handleRealtimeUpdate(payload);
+                        }
+                    )
+                    .subscribe((status) => {
+                        console.log('Realtime status:', status);
+                        if (status === 'SUBSCRIBED') {
+                            updateConnectionStatus(true);
+                            console.log('Realtime subscription active');
+                        } else if (status === 'CLOSED' || status === 'CHANNEL_ERROR') {
+                            updateConnectionStatus(false);
+                            // Start polling fallback if realtime fails
+                            startPolling();
+                        }
+                    });
+            } catch (e) {
+                console.error('Realtime setup failed, starting polling:', e);
+                startPolling();
+            }
+        }
+
+        // Fallback: Auto-refresh every 3 seconds
+        let pollingInterval = null;
+        function startPolling() {
+            if (pollingInterval) return; // Already polling
+            console.log('Starting polling fallback (every 30 seconds)');
+            pollingInterval = setInterval(() => {
+                if (isLoggedIn) {
+                    loadData();
+                }
+            }, 30000);
+        }
+
+        function stopPolling() {
+            if (pollingInterval) {
+                clearInterval(pollingInterval);
+                pollingInterval = null;
+            }
+        }
+
+function handleRealtimeUpdate(payload) {
+            const eventType = payload.eventType;
+            const newRecord = payload.new;
+            const oldRecord = payload.old;
+            if (eventType === 'INSERT') {
+                showToast('✓ حجز جديد وصل! #' + (newRecord.booking_number || ''), false);
+                loadData();
+            } else if (eventType === 'UPDATE') {
+                const idx = allBookings.findIndex(b => b.id === newRecord.id);
+                if (idx !== -1) allBookings[idx] = newRecord;
+                else allBookings.push(newRecord);
+                renderClients();
+                updateStats();
+            } else if (eventType === 'DELETE') {
+                allBookings = allBookings.filter(b => b.id !== oldRecord.id);
+                renderClients();
+                updateStats();
+            }
+        }
+
+        async function loadData() {
+            if (!supabase) return;
+            showLoading();
+            try {
+                const { data, error } = await supabase.from('bookings').select('*').order('timestamp', { ascending: false });
+                if (error) throw error;
+                allBookings = data || [];
+                renderClients();
+                updateStats();
+                updateConnectionStatus(true);
+                const el = document.getElementById('lastUpdate');
+                if (el) el.textContent = new Date().toLocaleTimeString('ar-EG');
+            } catch (error) {
+                console.error('Load error:', error);
+                showToast('خطأ في تحميل البيانات', true);
+                updateConnectionStatus(false);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function updateStats() {
+            const totalEl = document.getElementById('totalBookings');
+            const todayEl = document.getElementById('todayBookings');
+            const newEl = document.getElementById('newBookings');
+            if (totalEl) totalEl.textContent = allBookings.length;
+            const today = new Date().toDateString();
+            const todayCount = allBookings.filter(b => b.timestamp && new Date(b.timestamp).toDateString() === today).length;
+            if (todayEl) todayEl.textContent = todayCount;
+            const newCount = allBookings.filter(b => b.status === 'new').length;
+            if (newEl) newEl.textContent = newCount;
+        }
+
+        function renderClients() {
+            const container = document.getElementById('clientsList');
+            if (!container) return;
+            let bookings = [...allBookings];
+            if (currentFilter !== 'all') bookings = bookings.filter(b => b.status === currentFilter);
+            if (currentSearch) {
+                const q = currentSearch.toLowerCase();
+                bookings = bookings.filter(b => 
+                    (b.name && b.name.toLowerCase().includes(q)) ||
+                    (b.phone && b.phone.includes(q)) ||
+                    (b.model && b.model.toLowerCase().includes(q)) ||
+                    (b.make && b.make.toLowerCase().includes(q))
+                );
+            }
+            if (currentSort === 'newest') bookings.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+            else if (currentSort === 'oldest') bookings.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+            else if (currentSort === 'name') bookings.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ar'));
+            if (bookings.length === 0) {
+                container.innerHTML = '<div class="empty-state"><i class="fas fa-inbox"></i><p class="text-lg mb-2">لا توجد حجوزات مطابقة</p><p class="text-sm">جرب تغيير فلاتر البحث</p></div>';
+                return;
+            }
+            container.innerHTML = bookings.map(booking => `
+                <div class="client-row ${booking.status === 'new' ? 'new-booking' : ''}" data-id="${booking.id}">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-3 mb-2 flex-wrap">
+                                <span class="bg-brand-yellow text-black text-xs font-bold px-2 py-1 rounded">#${booking.booking_number || '?'}</span>
+                                <h3 class="font-bold text-lg text-white">${booking.name || 'غير معروف'}</h3>
+                                <span class="text-xs px-2 py-1 rounded ${getStatusClass(booking.status)}">${getStatusText(booking.status)}</span>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-sm text-gray-400">
+                                <div><i class="fas fa-phone ml-1 text-brand-yellow"></i> ${booking.phone || '-'}</div>
+                                <div><i class="fas fa-car ml-1 text-brand-yellow"></i> ${booking.make || '-'} ${booking.model || '-'} <span class="text-brand-yellow">${booking.year || ''}</span></div>
+                                <div><i class="fas fa-wrench ml-1 text-brand-yellow"></i> ${booking.services_text || booking.service || '-'}</div>
+                            </div>
+                            <div class="text-xs text-gray-600 mt-2"><i class="fas fa-clock ml-1"></i> ${booking.created_at ? new Date(booking.created_at).toLocaleString('ar-EG') : '-'}</div>
+                        </div>
+                        <div class="flex gap-2 flex-wrap">
+                            <a href="https://wa.me/20${(booking.phone || '').replace(/^0/, '')}" target="_blank" rel="noopener noreferrer" class="btn-action btn-whatsapp"><i class="fab fa-whatsapp"></i> واتساب</a>
+                            <button onclick="editClient('${booking.id}')" class="btn-action btn-edit"><i class="fas fa-edit"></i> تعديل</button>
+                            <button onclick="deleteClient('${booking.id}')" class="btn-action btn-delete"><i class="fas fa-trash"></i> حذف</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getStatusClass(status) {
+            const classes = { 'new': 'bg-yellow-500/20 text-yellow-400', 'contacted': 'bg-blue-500/20 text-blue-400', 'completed': 'bg-green-500/20 text-green-400', 'cancelled': 'bg-red-500/20 text-red-400' };
+            return classes[status] || 'bg-gray-500/20 text-gray-400';
+        }
+
+        function getStatusText(status) {
+            const texts = { 'new': 'جديد', 'contacted': 'تم التواصل', 'completed': 'مكتمل', 'cancelled': 'ملغي' };
+            return texts[status] || status;
+        }
+
+        window.filterClients = function() {
+            const input = document.getElementById('searchInput');
+            currentSearch = input ? input.value : '';
+            renderClients();
+        };
+
+        window.sortClients = function(type) {
+            currentSort = type;
+            document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+            const btn = document.getElementById('sort' + type.charAt(0).toUpperCase() + type.slice(1));
+            if (btn) btn.classList.add('active');
+            renderClients();
+        };
+
+        window.filterByStatus = function(status) {
+            currentFilter = status;
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            const btn = document.getElementById('filter' + status.charAt(0).toUpperCase() + status.slice(1));
+            if (btn) btn.classList.add('active');
+            renderClients();
+        };
+
+        window.editClient = function(id) {
+            const booking = allBookings.find(b => b.id === id);
+            if (!booking) return;
+            document.getElementById('editId').value = booking.id;
+            document.getElementById('editName').value = booking.name || '';
+            document.getElementById('editPhone').value = booking.phone || '';
+            document.getElementById('editMake').value = booking.make || '';
+            document.getElementById('editModel').value = booking.model || '';
+            document.getElementById('editYear').value = booking.year || '';
+            document.getElementById('editServices').value = booking.services_text || booking.service || '';
+            document.getElementById('editStatus').value = booking.status || 'new';
+            document.getElementById('editModal').classList.add('active');
+        };
+
+        window.saveEdit = async function() {
+            const id = document.getElementById('editId').value;
+            if (!id || !supabase) return;
+            showLoading();
+            try {
+                const updates = {
+                    name: document.getElementById('editName').value,
+                    phone: document.getElementById('editPhone').value,
+                    make: document.getElementById('editMake').value,
+                    model: document.getElementById('editModel').value,
+                    year: document.getElementById('editYear').value,
+                    services_text: document.getElementById('editServices').value,
+                    service: document.getElementById('editServices').value,
+                    status: document.getElementById('editStatus').value
+                };
+                const { error } = await supabase.from('bookings').update(updates).eq('id', id);
+                if (error) throw error;
+                closeEditModal();
+                await loadData();
+                showToast('✓ تم حفظ التعديلات بنجاح');
+            } catch (error) {
+                hideLoading();
+                showToast('خطأ في حفظ التعديلات: ' + error.message, true);
+            }
+        };
+
+        window.closeEditModal = function() {
+            const modal = document.getElementById('editModal');
+            if (modal) modal.classList.remove('active');
+        };
+
+        window.deleteClient = async function(id) {
+            if (!confirm('هل أنت متأكد من حذف هذا الحجز؟')) return;
+            if (!supabase) return;
+            showLoading();
+            try {
+                const { error } = await supabase.from('bookings').delete().eq('id', id);
+                if (error) throw error;
+                await loadData();
+                showToast('✓ تم حذف الحجز بنجاح');
+            } catch (error) {
+                hideLoading();
+                showToast('خطأ في الحذف: ' + error.message, true);
+            }
+        };
+
+        window.deleteAllData = function() {
+            const modal = document.getElementById('deleteAllModal');
+            const passInput = document.getElementById('deleteAllPassword');
+            const errorEl = document.getElementById('deleteAllError');
+            if (modal) modal.classList.add('active');
+            if (passInput) { passInput.value = ''; passInput.classList.remove('border-red-500'); }
+            if (errorEl) errorEl.classList.add('hidden');
+            setTimeout(() => { if (passInput) passInput.focus(); }, 100);
+        };
+
+        window.closeDeleteAllModal = function() {
+            const modal = document.getElementById('deleteAllModal');
+            if (modal) modal.classList.remove('active');
+        };
+
+        window.confirmDeleteAll = async function() {
+            const passwordInput = document.getElementById('deleteAllPassword');
+            const errorEl = document.getElementById('deleteAllError');
+            const password = passwordInput ? passwordInput.value : '';
+            if (!password || password.length < 4) {
+                if (errorEl) { errorEl.textContent = 'الرجاء إدخال كلمة المرور'; errorEl.classList.remove('hidden'); }
+                if (passwordInput) passwordInput.classList.add('border-red-500');
+                return;
+            }
+            if (errorEl) errorEl.classList.add('hidden');
+            if (passwordInput) passwordInput.classList.remove('border-red-500');
+            if (!confirm('هل أنت متأكد تماماً؟ سيتم حذف جميع الحجوزات من Supabase!')) return;
+            if (!supabase) return;
+            showLoading();
+            try {
+                const { error } = await supabase.from('bookings').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+                if (error) throw error;
+                allBookings = [];
+                closeDeleteAllModal();
+                renderClients();
+                updateStats();
+                showToast('✓ تم حذف جميع البيانات من Supabase');
+            } catch (e) {
+                showToast('خطأ في الحذف: ' + e.message, true);
+            } finally {
+                hideLoading();
+            }
+        };
+
+        window.exportData = function() {
+            if (allBookings.length === 0) { showToast('لا يوجد بيانات للحفظ', true); return; }
+            const dataStr = JSON.stringify(allBookings, null, 2);
+            const blob = new Blob([dataStr], {type: 'application/json'});
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'renault_bookings_' + new Date().toISOString().slice(0,10) + '.json';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast('✓ تم حفظ البيانات بنجاح');
+        };
+
+        window.importData = function() {
+            document.getElementById('importFile').click();
+        };
+
+        window.handleImport = async function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            if (!supabase) { showToast('Supabase غير مُهيأ', true); return; }
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (!Array.isArray(imported)) { showToast('ملف غير صالح', true); return; }
+                    showLoading();
+                    let added = 0;
+                    for (const item of imported) {
+                        const booking = {
+                            booking_number: item.booking_number || item.id || 0,
+                            name: item.name || '', phone: item.phone || '',
+                            make: item.make || 'Renault', model: item.model || '',
+                            year: item.year || '', service: item.service || '',
+                            services_text: item.services_text || item.service || '',
+                            status: item.status || 'new', timestamp: item.timestamp || Date.now()
+                        };
+                        const { error } = await supabase.from('bookings').insert([booking]);
+                        if (!error) added++;
+                    }
+                    await loadData();
+                    showToast('✓ تم استيراد ' + added + ' حجز بنجاح');
+                } catch (err) {
+                    hideLoading();
+                    showToast('خطأ في قراءة الملف: ' + err.message, true);
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        };
+
+        window.openCustomerApp = function() {
+            window.open('renault_booking_app.html', '_blank');
+        };
+
+        function showToast(message, isError) {
+            const toast = document.getElementById('toastNotification');
+            const text = document.getElementById('toastText');
+            if (!toast || !text) return;
+            text.textContent = message;
+            toast.className = 'toast-notification' + (isError ? ' error' : ' success');
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        function showLoading() {
+            const el = document.getElementById('loadingOverlay');
+            if (el) el.classList.add('active');
+        }
+        function hideLoading() {
+            const el = document.getElementById('loadingOverlay');
+            if (el) el.classList.remove('active');
+        }
+
+        document.addEventListener('DOMContentLoaded', async function() {
+            const initialized = initSupabase();
+            if (initialized) {
+                const hasSession = await checkSession();
+                if (!hasSession) {
+                    // Show login overlay (already visible by default)
+                }
+            }
+        });
+    </script>
+</body>
+</html>
